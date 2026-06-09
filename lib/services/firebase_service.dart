@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/snackbar_manager.dart';
@@ -13,35 +14,35 @@ class FirebaseService {
   void _logError(String processo, dynamic error) {
     String userMessage = "Ocorreu um erro em: $processo";
 
-    print("==================================================");
-    print("⚠️ FALHA NO PROCESSO: $processo");
-    print("⏰ MOMENTO: ${DateTime.now()}");
+    debugPrint("==================================================");
+    debugPrint("⚠️ FALHA NO PROCESSO: $processo");
+    debugPrint("⏰ MOMENTO: ${DateTime.now()}");
     
     if (error is FirebaseAuthException) {
-      print("🔴 TIPO: Firebase Auth Error");
-      print("ID DO ERRO: ${error.code}");
-      print("MENSAGEM: ${error.message}");
+      debugPrint("🔴 TIPO: Firebase Auth Error");
+      debugPrint("ID DO ERRO: ${error.code}");
+      debugPrint("MENSAGEM: ${error.message}");
       userMessage = _getFriendlyAuthMessage(error.code);
     } else if (error is FirebaseException) {
-      print("🔴 TIPO: Firestore Error");
-      print("ID DO ERRO: ${error.code}");
-      print("MENSAGEM: ${error.message}");
+      debugPrint("🔴 TIPO: Firestore Error");
+      debugPrint("ID DO ERRO: ${error.code}");
+      debugPrint("MENSAGEM: ${error.message}");
       if (error.code == 'failed-precondition') {
         if (error.message?.contains('building') ?? false) {
-          print("💡 DICA: O índice já está sendo criado. Aguarde a conclusão no console.");
+          debugPrint("💡 DICA: O índice já está sendo criado. Aguarde a conclusão no console.");
           userMessage = "O sistema está sendo otimizado. Aguarde alguns minutos...";
         } else {
-          print("💡 DICA: Isso geralmente significa que falta um ÍNDICE COMPOSTO no Firestore.");
+          debugPrint("💡 DICA: Isso geralmente significa que falta um ÍNDICE COMPOSTO no Firestore.");
           userMessage = "Erro de sincronização. O administrador foi avisado.";
         }
       } else if (error.code == 'permission-denied') {
         userMessage = "Você não tem permissão para realizar esta ação.";
       }
     } else {
-      print("🔴 TIPO: Erro Desconhecido");
-      print("DETALHE: $error");
+      debugPrint("🔴 TIPO: Erro Desconhecido");
+      debugPrint("DETALHE: $error");
     }
-    print("==================================================");
+    debugPrint("==================================================");
 
     // Dispara o SnackBar Global
     SnackBarManager.show(userMessage);
@@ -121,16 +122,13 @@ class FirebaseService {
   }
 
   Future<void> register(String email, String password, String nome, String barberShopName, bool isMaster) async {
-    print("Iniciando criação de usuário no Auth...");
     UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
       email: email, 
       password: password
     );
-    print("Usuário criado no Auth com UID: ${userCredential.user?.uid}");
 
     // Se o registro de autenticação foi bem-sucedido, prossegue para o Firestore
     try {
-      print("Tentando criar documento no Firestore...");
       await _db.collection('users').doc(userCredential.user!.uid).set({
         'nome': nome,
         'email': email,
@@ -138,11 +136,10 @@ class FirebaseService {
         'isAdmin': isMaster,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      print("Documento no Firestore criado com sucesso!");
     } catch (e) {
       _logError("Registro de Perfil no Firestore", e);
       // Garante que não existam contas no Auth sem documento correspondente no Firestore
-      await userCredential.user?.delete(); // DESCOMENTE ESTA LINHA APÓS TESTAR AS REGRAS
+      await userCredential.user?.delete();
       // Re-lança o erro para ser tratado pela camada de UI
       rethrow;
     }
@@ -168,7 +165,7 @@ class FirebaseService {
   // POST - Adicionar com vínculo à barbearia
   Future<void> addAgendamento(String cliente, List<String> servicos, String barberShopName, DateTime dataHora) async {
     try {
-      await _db.collection('agendamentos').add({
+      DocumentReference docRef = await _db.collection('agendamentos').add({
         'cliente': cliente,
         'servico': servicos,
         'data': dataHora,
@@ -179,7 +176,7 @@ class FirebaseService {
 
       // Agenda a notificação local para o dispositivo
       await NotificationService.scheduleNotification(
-        id: dataHora.millisecondsSinceEpoch ~/ 1000,
+        id: docRef.id.hashCode, // Usar o hash do ID do documento é mais seguro contra colisões
         title: "Próximo Cliente: $cliente",
         body: "O atendimento de ${servicos.join(', ')} começará em 30 minutos.",
         scheduledDate: dataHora,
