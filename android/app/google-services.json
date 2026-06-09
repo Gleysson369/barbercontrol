@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "312474324913",
+    "project_id": "barbercontrol-8da68",
+    "storage_bucket": "barbercontrol-8da68.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312474324913:android:9908b9dd89af245b1ab790",
+        "android_client_info": {
+          "package_name": "com.example.barber_control"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJHfpz8Zyht1XScl2EEoV_AgeYewGo13g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:312474324913:android:5bd40aa0de9376741ab790",
+        "android_client_info": {
+          "package_name": "com.example.barber_control"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJHfpz8Zyht1XScl2EEoV_AgeYewGo13g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
